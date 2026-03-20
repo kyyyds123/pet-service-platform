@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} - 服务详情{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services:service_list' %}">服务</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services:category_detail' service.category.slug %}">{{ service.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ service.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- 左侧：服务图片和基本信息 -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            {% if service.image %}
+                                <img src="{{ service.image.url }}" class="img-fluid rounded" alt="{{ service.name }}">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 250px;">
+                                    <i class="bi bi-image display-1 text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-7">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h2 class="mb-0">{{ service.name }}</h2>
+                                {% if service.is_featured %}
+                                    <span class="badge bg-warning">推荐服务</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted mb-3">
+                                <i class="bi bi-folder me-1"></i>{{ service.category.name }}
+                                <span class="mx-2">|</span>
+                                <i class="bi bi-eye me-1"></i>{{ service.view_count }} 浏览
+                            </p>
+                            
+                            <div class="mb-3">
+                                <span class="display-5 text-primary fw-bold">¥{{ service.price }}</span>
+                                <span class="text-muted">/ {{ service.duration }}分钟</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6>适用宠物类型</h6>
+                                {% for pet_type in service.applicable_pet_types %}
+                                    <span class="badge bg-light text-dark me-1">{{ pet_type }}</span>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                {% if user.is_authenticated and not user.is_provider %}
+                                    <a href="{% url 'orders:order_create' service.pk %}" class="btn btn-primary btn-lg flex-fill">
+                                        <i class="bi bi-calendar-check me-2"></i>立即预约
+                                    </a>
+                                    <form method="post" action="{% url 'services:service_favorite' service.pk %}?next={{ request.path }}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-lg">
+                                            <i class="bi bi-heart"></i>
+                                        </button>
+                                    </form>
+                                {% elif not user.is_authenticated %}
+                                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-lg flex-fill">
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>登录后预约
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 服务详情标签页 -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#description">服务描述</a>
+                        </li>
+                        {% if service.includes %}
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#includes">服务内容</a>
+                        </li>
+                        {% endif %}
+                        {% if service.requirements %}
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#requirements">服务要求</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="description">
+                            {{ service.description|linebreaks }}
+                        </div>
+                        {% if service.includes %}
+                        <div class="tab-pane fade" id="includes">
+                            {{ service.includes|linebreaks }}
+                        </div>
+                        {% endif %}
+                        {% if service.requirements %}
+                        <div class="tab-pane fade" id="requirements">
+                            {{ service.requirements|linebreaks }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：服务商信息 -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-shop me-2"></i>服务商信息</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        {% if service.provider.avatar %}
+                            <img src="{{ service.provider.avatar.url }}" class="rounded-circle" width="80" height="80" alt="头像">
+                        {% else %}
+                            <div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center text-white" style="width: 80px; height: 80px;">
+                                <i class="bi bi-person display-6"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <h5>{{ service.provider.username }}</h5>
+                    <p class="text-muted">{{ service.provider.get_provider_level_display }}</p>
+                    
+                    <hr>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5>{{ service.provider.provider_rating|default:"5.0" }}</h5>
+                            <small class="text-muted">评分</small>
+                        </div>
+                        <div class="col-6">
+                            <h5>{{ provider_other_services|length }}</h5>
+                            <small class="text-muted">其他服务</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 同店其他服务 -->
+            {% if provider_other_services %}
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-grid-3x3-gap me-2"></i>该店其他服务</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for other_service in provider_other_services %}
+                    <a href="{% url 'services:service_detail' other_service.pk %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ other_service.name }}</h6>
+                                <small class="text-muted">{{ other_service.category.name }}</small>
+                            </div>
+                            <span class="text-primary fw-bold">¥{{ other_service.price }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 相似服务推荐 -->
+    {% if similar_services %}
+    <div class="mt-5">
+        <h4 class="mb-4"><i class="bi bi-stars me-2"></i>相似服务推荐</h4>
+        <div class="row g-4">
+            {% for similar in similar_services %}
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm service-card">
+                    {% if similar.image %}
+                        <img src="{{ similar.image.url }}" class="card-img-top" style="height: 160px; object-fit: cover;" alt="{{ similar.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 160px;">
+                            <i class="bi bi-image display-4 text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title">{{ similar.name }}</h6>
+                        <p class="text-muted small mb-2">{{ similar.category.name }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-primary fw-bold">¥{{ similar.price }}</span>
+                            <a href="{% url 'services:service_detail' similar.pk %}" class="btn btn-sm btn-outline-primary">查看</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ pet.name }} - 宠物详情{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'pets:pet_list' %}">我的宠物</a></li>
+            <li class="breadcrumb-item active">{{ pet.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- 左侧：宠物照片和基本信息 -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                {% if pet.photo %}
+                    <img src="{{ pet.photo.url }}" class="card-img-top" alt="{{ pet.name }}">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                        <i class="bi bi-heart display-1 text-muted"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h3 class="card-title">{{ pet.name }}</h3>
+                    <p class="text-muted">{{ pet.get_pet_type_display }} {% if pet.breed %}- {{ pet.breed }}{% endif %}</p>
+                    
+                    <hr>
+                    
+                    <div class="mb-2">
+                        <strong>性别：</strong>{{ pet.get_gender_display }}
+                    </div>
+                    {% if pet.birth_date %}
+                        <div class="mb-2">
+                            <strong>出生日期：</strong>{{ pet.birth_date|date:"Y-m-d" }}
+                        </div>
+                    {% endif %}
+                    {% if pet.age_years is not None or pet.age_months is not None %}
+                        <div class="mb-2">
+                            <strong>年龄：</strong>
+                            {% if pet.age_years %}{{ pet.age_years }}岁{% endif %}
+                            {% if pet.age_months %}{{ pet.age_months }}个月{% endif %}
+                        </div>
+                    {% endif %}
+                    {% if pet.weight %}
+                        <div class="mb-2">
+                            <strong>体重：</strong>{{ pet.weight }} kg
+                        </div>
+                    {% endif %}
+                    {% if pet.size %}
+                        <div class="mb-2">
+                            <strong>体型：</strong>{{ pet.get_size_display }}
+                        </div>
+                    {% endif %}
+                    {% if pet.color %}
+                        <div class="mb-2">
+                            <strong>毛色：</strong>{{ pet.color }}
+                        </div>
+                    {% endif %}
+                    {% if pet.is_neutered %}
+                        <div class="mb-2">
+                            <span class="badge bg-info">已绝育</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'pets:pet_update' pet.pk %}" class="btn btn-outline-primary flex-fill">
+                            <i class="bi bi-pencil me-1"></i>编辑
+                        </a>
+                        <a href="{% url 'pets:pet_delete' pet.pk %}" class="btn btn-outline-danger flex-fill">
+                            <i class="bi bi-trash me-1"></i>删除
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：详细信息 -->
+        <div class="col-lg-8">
+            <!-- 性格特点 -->
+            {% if pet.personality %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-emoji-smile me-2"></i>性格特点</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ pet.personality|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 医疗备注 -->
+            {% if pet.medical_notes %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>医疗备注</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ pet.medical_notes|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 特殊需求 -->
+            {% if pet.special_needs %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>特殊需求</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ pet.special_needs|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 健康记录 -->
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-file-medical me-2"></i>健康记录</h5>
+                    <a href="{% url 'pets:health_record_create' pet.pk %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>添加记录
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if health_records %}
+                        <div class="list-group list-group-flush">
+                            {% for record in health_records %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">{{ record.title }}</h6>
+                                        <p class="mb-1 text-muted">{{ record.get_record_type_display }}</p>
+                                        <small class="text-muted">{{ record.record_date|date:"Y-m-d" }}</small>
+                                    </div>
+                                    {% if record.cost %}
+                                        <span class="badge bg-light text-dark">¥{{ record.cost }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无健康记录</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

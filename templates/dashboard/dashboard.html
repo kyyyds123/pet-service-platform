@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}我的仪表盘 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>我的仪表盘
+            </h2>
+        </div>
+    </div>
+    
+    {% if is_pet_owner %}
+        <!-- 宠物主人仪表盘 -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ pet_count }}</div>
+                        <div class="stat-label">我的宠物</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card warning h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ pending_orders }}</div>
+                        <div class="stat-label">待处理订单</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card success h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ completed_orders }}</div>
+                        <div class="stat-label">已完成订单</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ recent_orders|length }}</div>
+                        <div class="stat-label">近期订单</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-cart me-2"></i>近期订单</h5>
+                        <a href="{% url 'orders:my_order_list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_orders %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>服务</th>
+                                            <th>服务商</th>
+                                            <th>状态</th>
+                                            <th>金额</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in recent_orders %}
+                                            <tr>
+                                                <td>{{ order.service.name }}</td>
+                                                <td>{{ order.provider.username }}</td>
+                                                <td>
+                                                    <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'pending' %}warning{% elif order.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                                        {{ order.get_status_display }}
+                                                    </span>
+                                                </td>
+                                                <td>¥{{ order.total_amount }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center mb-0">暂无订单</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>快捷操作</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'services:service_list' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-search me-2"></i>浏览服务
+                            </a>
+                            <a href="{% url 'pets:pet_list' %}" class="btn btn-outline-success">
+                                <i class="bi bi-heart me-2"></i>管理宠物
+                            </a>
+                            <a href="{% url 'orders:my_order_list' %}" class="btn btn-outline-info">
+                                <i class="bi bi-cart me-2"></i>查看订单
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    {% elif is_provider %}
+        <!-- 服务商仪表盘 -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ service_count }}</div>
+                        <div class="stat-label">我的服务</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card warning h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ new_orders }}</div>
+                        <div class="stat-label">新订单</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card info h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ today_orders }}</div>
+                        <div class="stat-label">今日订单</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card success h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ completed_orders }}</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-star me-2"></i>最新评价</h5>
+                        <a href="{% url 'reviews:provider_reviews' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+                    </div>
+                    <div class="card-body">
+                        {% if recent_reviews %}
+                            {% for review in recent_reviews %}
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="rating-stars mb-1">
+                                                {% for i in review.rating|default:5|ljust:review.rating %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% endfor %}
+                                            </div>
+                                            <p class="mb-1">{{ review.content|truncatechars:100 }}</p>
+                                            <small class="text-muted">{{ review.pet_owner.username }} - {{ review.service.name }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted text-center mb-0">暂无评价</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>快捷操作</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'services:service_create' %}" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-circle me-2"></i>发布服务
+                            </a>
+                            <a href="{% url 'orders:provider_order_list' %}" class="btn btn-outline-warning">
+                                <i class="bi bi-clipboard-check me-2"></i>管理订单
+                            </a>
+                            <a href="{% url 'services:my_service_list' %}" class="btn btn-outline-info">
+                                <i class="bi bi-briefcase me-2"></i>我的服务
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    {% elif is_admin %}
+        <!-- 管理员仪表盘 -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ total_users }}</div>
+                        <div class="stat-label">总用户数</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ total_providers }}</div>
+                        <div class="stat-label">服务商</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ total_pet_owners }}</div>
+                        <div class="stat-label">宠物主人</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card stat-card success h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ total_services }}</div>
+                        <div class="stat-label">服务总数</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card stat-card info h-100">
+                    <div class="card-body">
+                        <div class="stat-number">{{ total_orders }}</div>
+                        <div class="stat-label">订单总数</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

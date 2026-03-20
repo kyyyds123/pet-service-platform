@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}关于我们 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="text-center mb-5">关于我们</h1>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-5">
+                    <h3 class="mb-4">平台简介</h3>
+                    <p class="lead">社区宠物服务平台是一个专注于连接宠物主人与专业服务商的综合性平台。</p>
+                    <p>我们致力于为宠物主人提供便捷、可靠的服务预约体验，同时为服务商提供展示和接单的机会。通过我们的平台，您可以轻松找到附近的宠物美容、医疗、寄养、训练等专业服务。</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-5">
+                    <h3 class="mb-4">我们的使命</h3>
+                    <p>让每一个宠物都能享受到专业、贴心的服务，让每一位宠物主人都能轻松找到可信赖的服务商。</p>
+                    <div class="row text-center mt-4">
+                        <div class="col-md-4">
+                            <i class="bi bi-shield-check display-4 text-primary"></i>
+                            <h5 class="mt-3">安全可靠</h5>
+                            <p class="text-muted small">严格审核服务商资质</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="bi bi-lightning display-4 text-warning"></i>
+                            <h5 class="mt-3">便捷高效</h5>
+                            <p class="text-muted small">在线预约一键下单</p>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="bi bi-heart display-4 text-danger"></i>
+                            <h5 class="mt-3">用心服务</h5>
+                            <p class="text-muted small">专业团队用心呵护</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body p-5">
+                    <h3 class="mb-4">联系我们</h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><i class="bi bi-telephone me-2 text-primary"></i>客服电话：400-123-4567</li>
+                        <li class="mb-3"><i class="bi bi-envelope me-2 text-primary"></i>电子邮箱：service@petcommunity.com</li>
+                        <li class="mb-3"><i class="bi bi-geo-alt me-2 text-primary"></i>公司地址：北京市朝阳区xxx街道xxx号</li>
+                        <li><i class="bi bi-clock me-2 text-primary"></i>工作时间：周一至周日 9:00-21:00</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

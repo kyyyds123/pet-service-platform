@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}我的宠物{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-heart-pulse me-2 text-primary"></i>我的宠物</h2>
+            <p class="text-muted">管理您的宠物信息</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'pets:pet_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>添加宠物
+            </a>
+        </div>
+    </div>
+
+    {% if pets %}
+        <div class="row g-4">
+            {% for pet in pets %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    {% if pet.photo %}
+                        <img src="{{ pet.photo.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ pet.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-heart display-1 text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ pet.name }}</h5>
+                        <p class="text-muted mb-2">{{ pet.get_pet_type_display }} {% if pet.breed %}- {{ pet.breed }}{% endif %}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-light text-dark">{{ pet.get_gender_display }}</span>
+                            {% if pet.weight %}
+                                <span class="text-muted">{{ pet.weight }} kg</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'pets:pet_detail' pet.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-eye me-1"></i>查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-heart display-1 text-muted"></i>
+            <p class="text-muted mt-3">您还没有添加宠物</p>
+            <a href="{% url 'pets:pet_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>添加第一个宠物
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

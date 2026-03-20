@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}服务商列表 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-shop me-2 text-primary"></i>优质服务商</h2>
+            <p class="text-muted">发现值得信赖的宠物服务专家</p>
+        </div>
+    </div>
+    
+    <!-- 筛选 -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">服务类型</label>
+                    <select name="service_type" class="form-select">
+                        <option value="">全部类型</option>
+                        {% for category in categories %}
+                            <option value="{{ category.pk }}" {% if request.GET.service_type == category.pk|stringformat:'s' %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">排序方式</label>
+                    <select name="sort" class="form-select">
+                        <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>综合评分</option>
+                        <option value="orders" {% if current_sort == 'orders' %}selected{% endif %}>订单数量</option>
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>最新入驻</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-1"></i>筛选
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 服务商列表 -->
+    <div class="row g-4">
+        {% for provider in providers %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        {% if provider.user.avatar %}
+                            <img src="{{ provider.user.avatar.url }}" alt="{{ provider.company_name }}" class="rounded-circle mb-3" width="80" height="80">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                                {{ provider.company_name|first }}
+                            </div>
+                        {% endif %}
+                        
+                        <h5 class="card-title">{{ provider.company_name }}</h5>
+                        
+                        <div class="rating-stars mb-2">
+                            {% for i in "x"|rjust:provider.rating %}
+                                <i class="bi bi-star-fill"></i>
+                            {% endfor %}
+                            <span class="text-muted ms-1">{{ provider.rating }}</span>
+                        </div>
+                        
+                        <p class="card-text text-muted small mb-2">
+                            <i class="bi bi-check-circle me-1"></i>{{ provider.completed_orders }} 单已完成
+                        </p>
+                        
+                        {% if provider.service_area %}
+                            <p class="card-text text-muted small">
+                                <i class="bi bi-geo-alt me-1"></i>{{ provider.service_area }}
+                            </p>
+                        {% endif %}
+                        
+                        <a href="{% url 'accounts:provider_detail' provider.pk %}" class="btn btn-outline-primary btn-sm mt-2">
+                            查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <p class="text-muted mt-3">暂无服务商</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

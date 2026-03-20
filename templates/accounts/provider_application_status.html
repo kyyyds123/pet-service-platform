@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}服务商申请状态{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-shop me-2"></i>服务商申请状态</h2>
+
+    {% if latest_application %}
+    <!-- 当前申请状态 -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>当前申请</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="text-muted" style="width: 120px;">申请编号</td>
+                            <td>#{{ latest_application.pk }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">公司/店铺</td>
+                            <td><strong>{{ latest_application.company_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">申请时间</td>
+                            <td>{{ latest_application.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">当前状态</td>
+                            <td>
+                                {% if latest_application.status == 'pending' %}
+                                    <span class="badge bg-warning fs-6">待审核</span>
+                                {% elif latest_application.status == 'approved' %}
+                                    <span class="badge bg-success fs-6">已通过</span>
+                                {% else %}
+                                    <span class="badge bg-danger fs-6">已驳回</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if latest_application.reviewed_at %}
+                        <tr>
+                            <td class="text-muted">审核时间</td>
+                            <td>{{ latest_application.reviewed_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+                <div class="col-md-4 text-center">
+                    {% if latest_application.status == 'pending' %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-clock display-4 d-block mb-2"></i>
+                            <p class="mb-0">您的申请正在审核中，请耐心等待</p>
+                        </div>
+                    {% elif latest_application.status == 'approved' %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle display-4 d-block mb-2"></i>
+                            <p class="mb-0">恭喜！您已成为认证服务商</p>
+                            <a href="{% url 'services:my_service_list' %}" class="btn btn-success mt-2">
+                                <i class="bi bi-grid me-2"></i>管理我的服务
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle display-4 d-block mb-2"></i>
+                            <p class="mb-0">您的申请已被驳回</p>
+                            {% if latest_application.review_note %}
+                            <hr>
+                            <p class="mb-0 small"><strong>原因：</strong>{{ latest_application.review_note }}</p>
+                            {% endif %}
+                            <a href="{% url 'accounts:application_resubmit' latest_application.pk %}" 
+                               class="btn btn-warning mt-2">
+                                <i class="bi bi-arrow-clockwise me-2"></i>重新提交
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 申请历史 -->
+    {% if applications|length > 1 %}
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>申请历史</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>申请编号</th>
+                            <th>公司/店铺名称</th>
+                            <th>申请时间</th>
+                            <th>状态</th>
+                            <th>审核时间</th>
+                            <th>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        {% if app != latest_application %}
+                        <tr>
+                            <td><small class="text-muted">#{{ app.pk }}</small></td>
+                            <td>{{ app.company_name }}</td>
+                            <td>{{ app.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                {% if app.status == 'pending' %}
+                                    <span class="badge bg-warning">待审核</span>
+                                {% elif app.status == 'approved' %}
+                                    <span class="badge bg-success">已通过</span>
+                                {% else %}
+                                    <span class="badge bg-danger">已驳回</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.reviewed_at %}
+                                    {{ app.reviewed_at|date:"Y-m-d H:i" }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.review_note %}
+                                    <span class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                          title="{{ app.review_note }}">
+                                        {{ app.review_note }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- 无申请记录 -->
+    <div class="text-center py-5">
+        <i class="bi bi-shop display-1 text-muted"></i>
+        <h4 class="mt-3">您还没有提交过服务商申请</h4>
+        <p class="text-muted">成为服务商，发布您的宠物服务</p>
+        <a href="{% url 'accounts:provider_application' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-send me-2"></i>立即申请
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}我的服务 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="bi bi-briefcase me-2 text-primary"></i>我的服务</h2>
+            <p class="text-muted">管理您发布的服务</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'services:service_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>添加服务
+            </a>
+        </div>
+    </div>
+    
+    <!-- 状态统计 -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h4>{{ draft_count|default:0 }}</h4>
+                    <small class="text-muted">草稿</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h4>{{ pending_count|default:0 }}</h4>
+                    <small>待审核</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h4>{{ active_count|default:0 }}</h4>
+                    <small>已上架</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-secondary text-white">
+                <div class="card-body text-center">
+                    <h4>{{ inactive_count|default:0 }}</h4>
+                    <small>已下架</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-danger text-white">
+                <div class="card-body text-center">
+                    <h4>{{ rejected_count|default:0 }}</h4>
+                    <small>已拒绝</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h4>{{ services|length }}</h4>
+                    <small>总计</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 服务列表 -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if services %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>服务名称</th>
+                                <th>分类</th>
+                                <th>价格</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for service in services %}
+                                <tr>
+                                    <td>{{ service.name }}</td>
+                                    <td>{{ service.category.name }}</td>
+                                    <td>¥{{ service.price }}</td>
+                                    <td>
+                                        {% if service.status == 'draft' %}
+                                            <span class="badge bg-light text-dark">草稿</span>
+                                        {% elif service.status == 'pending' %}
+                                            <span class="badge bg-warning">待审核</span>
+                                        {% elif service.status == 'active' %}
+                                            <span class="badge bg-success">已上架</span>
+                                        {% elif service.status == 'inactive' %}
+                                            <span class="badge bg-secondary">已下架</span>
+                                        {% elif service.status == 'rejected' %}
+                                            <span class="badge bg-danger">已拒绝</span>
+                                            {% if service.review_note %}
+                                                <small class="d-block text-muted mt-1" title="{{ service.review_note }}">
+                                                    <i class="bi bi-info-circle"></i> 查看原因
+                                                </small>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <!-- 编辑按钮 - 草稿、被拒绝状态可编辑 -->
+                                            {% if service.status == 'draft' or service.status == 'rejected' %}
+                                                <a href="{% url 'services:service_update' service.pk %}" class="btn btn-sm btn-outline-primary" title="编辑">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            {% endif %}
+                                            
+                                            <!-- 提交审核按钮 - 仅草稿和被拒绝状态 -->
+                                            {% if service.status == 'draft' or service.status == 'rejected' %}
+                                                <form method="post" action="{% url 'services:service_submit' service.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="提交审核" onclick="return confirm('确定要提交审核吗？');">
+                                                        <i class="bi bi-send"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            
+                                            <!-- 撤销审核按钮 - 仅待审核状态 -->
+                                            {% if service.status == 'pending' %}
+                                                <form method="post" action="{% url 'services:service_withdraw' service.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="撤销审核" onclick="return confirm('确定要撤销审核吗？服务将退回草稿状态。');">
+                                                        <i class="bi bi-arrow-counterclockwise"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            
+                                            <!-- 上下架按钮 - 仅已上架和已下架状态 -->
+                                            {% if service.status == 'active' %}
+                                                <form method="post" action="{% url 'services:service_toggle' service.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-warning" title="下架">
+                                                        <i class="bi bi-eye-slash"></i>
+                                                    </button>
+                                                </form>
+                                            {% elif service.status == 'inactive' %}
+                                                <form method="post" action="{% url 'services:service_toggle' service.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="上架">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            
+                                            <!-- 删除按钮 - 草稿、被拒绝状态可删除 -->
+                                            {% if service.status == 'draft' or service.status == 'rejected' %}
+                                                <a href="{% url 'services:service_delete' service.pk %}" class="btn btn-sm btn-outline-danger" title="删除">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <p class="text-muted mt-3">暂无服务</p>
+                    <a href="{% url 'services:service_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-2"></i>添加第一个服务
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

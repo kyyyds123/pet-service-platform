@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}评价详情{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-star me-2"></i>评价详情</h4>
+                </div>
+                <div class="card-body">
+                    <!-- 服务信息 -->
+                    <div class="mb-4">
+                        <h5>{{ review.service.name }}</h5>
+                        <p class="text-muted mb-0">服务商: {{ review.provider.username }}</p>
+                    </div>
+
+                    <hr>
+
+                    <!-- 评价信息 -->
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6>{{ review.pet_owner.username }}</h6>
+                        </div>
+                        <div class="text-end">
+                            <div class="mb-1">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-muted"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">{{ review.created_at|date:"Y-m-d H:i" }}</small>
+                        </div>
+                    </div>
+
+                    <p class="mb-4">{{ review.content }}</p>
+
+                    <!-- 商家回复 -->
+                    {% if review.provider_reply %}
+                        <div class="alert alert-light border-start border-4 border-primary mb-4">
+                            <small class="text-muted">
+                                <i class="bi bi-shop me-1"></i>商家回复
+                                <span class="ms-2">{{ review.replied_at|date:"Y-m-d H:i" }}</span>
+                            </small>
+                            <p class="mb-0 mt-2">{{ review.provider_reply }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- 有用标记 -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <form method="post" action="{% url 'reviews:review_helpful' review.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-hand-thumbs-up me-1"></i>有用 ({{ review.helpful_count }})
+                            </button>
+                        </form>
+                        
+                        {% if is_provider and not review.provider_reply %}
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#replyForm">
+                                <i class="bi bi-reply me-1"></i>回复
+                            </button>
+                        {% endif %}
+                    </div>
+
+                    <!-- 回复表单（仅商家可见） -->
+                    {% if is_provider and not review.provider_reply %}
+                        <div class="collapse mt-3" id="replyForm">
+                            <form method="post" action="{% url 'reviews:provider_reply' review.pk %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <textarea name="provider_reply" class="form-control" rows="3" placeholder="请输入回复内容..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">提交回复</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-3 text-center">
+                <a href="{% url 'services:service_detail' review.service.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left me-2"></i>返回服务详情
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

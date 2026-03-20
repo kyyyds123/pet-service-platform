@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}服务商审核详情 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'accounts:admin_provider_review' %}">服务商审核</a></li>
+            <li class="breadcrumb-item active">审核详情 #{{ application.pk }}</li>
+        </ol>
+    </nav>
+
+    <h2 class="mb-4"><i class="bi bi-clipboard-check me-2"></i>服务商审核详情</h2>
+
+    <div class="row">
+        <!-- 左侧：申请信息 -->
+        <div class="col-lg-8">
+            <!-- 基本信息 -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-building me-2"></i>基本信息</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="text-muted" style="width: 150px;">公司/店铺名称</td>
+                            <td><strong>{{ application.company_name }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">营业执照号</td>
+                            <td>{{ application.business_license|default:"未填写" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">服务地址</td>
+                            <td>{{ application.service_address }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">服务区域</td>
+                            <td>{{ application.service_area|default:"未填写" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">营业时间</td>
+                            <td>{{ application.business_hours }}</td>
+                        </tr>
+                    </table>
+
+                    {% if application.business_license_image %}
+                    <div class="mt-3">
+                        <h6>营业执照图片</h6>
+                        <img src="{{ application.business_license_image.url }}" 
+                             class="img-fluid rounded" style="max-height: 300px;" 
+                             alt="营业执照">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 联系人信息 -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-person me-2"></i>联系人信息</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="text-muted" style="width: 150px;">联系人姓名</td>
+                            <td>{{ application.contact_name }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">联系电话</td>
+                            <td>{{ application.contact_phone }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">联系邮箱</td>
+                            <td>{{ application.contact_email }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 服务信息 -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>服务信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6>服务类型</h6>
+                        <div>
+                            {% for st in application.service_types.all %}
+                                <span class="badge bg-primary me-1">{{ st.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">未选择</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <h6>服务描述</h6>
+                        <p class="text-muted">{{ application.service_description|linebreaks }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 资质证明 -->
+            {% if application.id_card_front or application.id_card_back %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-card-text me-2"></i>资质证明</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if application.id_card_front %}
+                        <div class="col-md-6">
+                            <h6>身份证正面</h6>
+                            <img src="{{ application.id_card_front.url }}" 
+                                 class="img-fluid rounded" alt="身份证正面">
+                        </div>
+                        {% endif %}
+                        {% if application.id_card_back %}
+                        <div class="col-md-6">
+                            <h6>身份证反面</h6>
+                            <img src="{{ application.id_card_back.url }}" 
+                                 class="img-fluid rounded" alt="身份证反面">
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 右侧：审核操作 -->
+        <div class="col-lg-4">
+            <!-- 状态卡片 -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>审核状态</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if application.status == 'pending' %}
+                            <span class="badge bg-warning fs-5">待审核</span>
+                        {% elif application.status == 'approved' %}
+                            <span class="badge bg-success fs-5">已通过</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-5">已驳回</span>
+                        {% endif %}
+                    </div>
+                    <table class="table table-sm">
+                        <tr>
+                            <td class="text-muted">申请时间</td>
+                            <td>{{ application.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% if application.reviewed_at %}
+                        <tr>
+                            <td class="text-muted">审核时间</td>
+                            <td>{{ application.reviewed_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">审核人</td>
+                            <td>{{ application.reviewed_by.username }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+
+            <!-- 审核操作 -->
+            {% if application.status == 'pending' %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>审核操作</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">审核结果</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="action" 
+                                       id="action_approve" value="approve" checked>
+                                <label class="form-check-label" for="action_approve">
+                                    <i class="bi bi-check-circle text-success me-1"></i>通过
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="action" 
+                                       id="action_reject" value="reject">
+                                <label class="form-check-label" for="action_reject">
+                                    <i class="bi bi-x-circle text-danger me-1"></i>驳回
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="review_note" class="form-label">审核备注</label>
+                            <textarea class="form-control" id="review_note" name="review_note" 
+                                      rows="4" placeholder="请输入审核备注，驳回时必须填写具体原因"></textarea>
+                            <div class="form-text text-danger d-none" id="note_required">
+                                <i class="bi bi-exclamation-triangle me-1"></i>驳回时必须填写原因
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>提交审核
+                            </button>
+                            <a href="{% url 'accounts:admin_provider_review' %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>返回列表
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <!-- 已审核的备注 -->
+            {% if application.review_note %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>审核备注</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">{{ application.review_note|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="d-grid">
+                <a href="{% url 'accounts:admin_provider_review' %}" 
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>返回列表
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- 审核日志 -->
+            {% if review_logs %}
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>审核日志</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for log in review_logs %}
+                        <li class="list-group-item px-0">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">{{ log.created_at|date:"Y-m-d H:i" }}</small>
+                                <span class="badge {% if log.action == 'approve' %}bg-success{% elif log.action == 'reject' %}bg-danger{% else %}bg-info{% endif %}">
+                                    {{ log.get_action_display }}
+                                </span>
+                            </div>
+                            {% if log.reviewer %}
+                            <small class="text-muted">操作人: {{ log.reviewer.username }}</small>
+                            {% endif %}
+                            {% if log.note %}
+                            <p class="mb-0 mt-1 small">{{ log.note }}</p>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 驳回时验证备注是否填写
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const actionReject = document.getElementById('action_reject');
+        const reviewNote = document.getElementById('review_note');
+        const noteRequired = document.getElementById('note_required');
+        
+        if (actionReject.checked && !reviewNote.value.trim()) {
+            e.preventDefault();
+            noteRequired.classList.remove('d-none');
+            reviewNote.focus();
+        } else {
+            noteRequired.classList.add('d-none');
+        }
+    });
+
+    // 切换审核选项时更新提示
+    document.querySelectorAll('input[name="action"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            const noteRequired = document.getElementById('note_required');
+            if (this.value === 'reject') {
+                document.getElementById('review_note').placeholder = '请填写驳回原因，将反馈给申请人';
+            } else {
+                document.getElementById('review_note').placeholder = '请输入审核备注（可选）';
+                noteRequired.classList.add('d-none');
+            }
+        });
+    });
+</script>
+{% endblock %}

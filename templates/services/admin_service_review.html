@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}服务审核 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-clipboard-check me-2"></i>服务审核管理</h2>
+
+            <!-- 状态统计卡片 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <h3 class="mb-1">{{ pending_count }}</h3>
+                            <small>待审核</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-1">{{ approved_count }}</h3>
+                            <small>已通过</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body text-center">
+                            <h3 class="mb-1">{{ rejected_count }}</h3>
+                            <small>已拒绝</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 状态筛选 -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_status == 'pending' %}active{% endif %}" 
+                               href="?status=pending">
+                                <i class="bi bi-clock me-1"></i>待审核
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_status == 'active' %}active{% endif %}" 
+                               href="?status=active">
+                                <i class="bi bi-check-circle me-1"></i>已通过
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_status == 'rejected' %}active{% endif %}" 
+                               href="?status=rejected">
+                                <i class="bi bi-x-circle me-1"></i>已拒绝
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    {% if services %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>服务名称</th>
+                                        <th>服务商</th>
+                                        <th>分类</th>
+                                        <th>价格</th>
+                                        <th>提交时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for service in services %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ service.name }}</strong>
+                                            {% if service.is_featured %}
+                                                <span class="badge bg-warning ms-1">推荐</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ service.provider.username }}</td>
+                                        <td>{{ service.category.name }}</td>
+                                        <td>¥{{ service.price }}</td>
+                                        <td>{{ service.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#serviceModal{{ service.pk }}">
+                                                <i class="bi bi-eye"></i> 查看
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <p class="mt-3 text-muted">
+                                {% if current_status == 'pending' %}
+                                    暂无待审核的服务
+                                {% elif current_status == 'active' %}
+                                    暂无已通过的服务
+                                {% else %}
+                                    暂无已拒绝的服务
+                                {% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+</div>
+
+<!-- 服务详情模态框 -->
+{% for service in services %}
+<div class="modal fade" id="serviceModal{{ service.pk }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">服务审核 - {{ service.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        {% if service.image %}
+                            <img src="{{ service.image.url }}" class="img-fluid rounded" alt="{{ service.name }}">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image display-4 text-muted"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-sm">
+                            <tr>
+                                <td class="text-muted">服务名称</td>
+                                <td><strong>{{ service.name }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">服务商</td>
+                                <td>{{ service.provider.username }} ({{ service.provider.email }})</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">服务地址</td>
+                                <td>
+                                    {% if service.provider.provider_profile.service_address %}
+                                        {{ service.provider.provider_profile.service_address }}
+                                    {% else %}
+                                        <span class="text-warning">未设置</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">分类</td>
+                                <td>{{ service.category.name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">价格</td>
+                                <td>¥{{ service.price }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">时长</td>
+                                <td>{{ service.duration }} 分钟</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">适用宠物</td>
+                                <td>{{ service.applicable_pet_types|join:", " }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <h6>服务描述</h6>
+                    <p class="text-muted">{{ service.description|linebreaks }}</p>
+                </div>
+                
+                {% if service.includes %}
+                <div class="mb-3">
+                    <h6>服务内容</h6>
+                    <p class="text-muted">{{ service.includes|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if service.requirements %}
+                <div class="mb-3">
+                    <h6>服务要求</h6>
+                    <p class="text-muted">{{ service.requirements|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                {% if service.review_note %}
+                <div class="alert alert-info">
+                    <h6><i class="bi bi-info-circle me-2"></i>审核备注</h6>
+                    <p class="mb-0">{{ service.review_note }}</p>
+                    {% if service.reviewed_by %}
+                        <small class="text-muted">
+                            - {{ service.reviewed_by.username }} 于 {{ service.reviewed_at|date:"Y-m-d H:i" }}
+                        </small>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if current_status == 'pending' %}
+                <hr>
+                <form id="reviewForm{{ service.pk }}" method="post" action="{% url 'services:admin_service_review_action' service.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" id="action{{ service.pk }}" value="">
+                    <div class="mb-3">
+                        <label for="note{{ service.pk }}" class="form-label">审核备注</label>
+                        <textarea class="form-control" id="note{{ service.pk }}" name="note" rows="3" placeholder="请输入审核备注（可选）"></textarea>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                
+                {% if current_status == 'pending' %}
+                <button type="button" class="btn btn-danger" onclick="submitReview('{{ service.pk }}', 'reject')">
+                    <i class="bi bi-x-lg me-1"></i>拒绝
+                </button>
+                <button type="button" class="btn btn-success" onclick="submitReview('{{ service.pk }}', 'approve')">
+                    <i class="bi bi-check-lg me-1"></i>通过
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% block extra_js %}
+<script>
+function submitReview(serviceId, action) {
+    document.getElementById('action' + serviceId).value = action;
+    document.getElementById('reviewForm' + serviceId).submit();
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}预约服务 - {{ service.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services:service_list' %}">服务</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services:service_detail' service.pk %}">{{ service.name }}</a></li>
+            <li class="breadcrumb-item active">预约</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- 左侧：服务信息 -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>服务信息</h5>
+                </div>
+                <div class="card-body">
+                    {% if service.image %}
+                        <img src="{{ service.image.url }}" class="img-fluid rounded mb-3" alt="{{ service.name }}">
+                    {% endif %}
+                    <h5>{{ service.name }}</h5>
+                    <p class="text-muted">{{ service.category.name }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>价格</span>
+                        <span class="h4 text-primary mb-0">¥{{ service.price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>时长</span>
+                        <span>{{ service.duration }} 分钟</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>服务商</span>
+                        <span>{{ service.provider.username }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 服务地址 -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>服务地址</h5>
+                </div>
+                <div class="card-body">
+                    {% if service.provider.provider_profile.service_address %}
+                        <p class="mb-0">{{ service.provider.provider_profile.service_address }}</p>
+                    {% else %}
+                        <p class="text-muted mb-0">服务商暂未设置地址</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：预约表单 -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-calendar-check me-2"></i>填写预约信息</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 显示表单全局错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">选择宠物 *</label>
+                                {{ form.pet }}
+                                {% if form.pet.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.pet.errors.0 }}</div>
+                                {% endif %}
+                                {% if not form.pet.field.queryset.exists %}
+                                    <div class="form-text text-warning">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        您还没有添加宠物，<a href="{% url 'pets:pet_create' %}">去添加</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">联系电话 *</label>
+                                {{ form.contact_phone }}
+                                {% if form.contact_phone.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.contact_phone.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">服务日期 *</label>
+                                {{ form.service_date }}
+                                {% if form.service_date.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.service_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">服务时间 *</label>
+                                {{ form.service_time }}
+                                {% if form.service_time.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.service_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">备注（选填）</label>
+                            {{ form.pet_owner_notes }}
+                            {% if form.pet_owner_notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.pet_owner_notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <h6><i class="bi bi-info-circle me-2"></i>预约须知</h6>
+                            <ul class="mb-0 small">
+                                <li>服务地址由服务商提供，显示在左侧卡片中</li>
+                                <li>提交预约后，服务商将在24小时内确认</li>
+                                <li>如需修改预约信息，请联系服务商</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'services:service_detail' service.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>返回
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>确认预约
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 添加 Bootstrap 样式到表单元素
+    document.getElementById('{{ form.pet.id_for_label }}').classList.add('form-select');
+    document.getElementById('{{ form.contact_phone.id_for_label }}').classList.add('form-control');
+    document.getElementById('{{ form.service_date.id_for_label }}').classList.add('form-control');
+    document.getElementById('{{ form.service_time.id_for_label }}').classList.add('form-control');
+    document.getElementById('{{ form.pet_owner_notes.id_for_label }}').classList.add('form-control');
+</script>
+{% endblock %}

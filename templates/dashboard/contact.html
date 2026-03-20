@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}联系我们 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h1 class="text-center mb-5">联系我们</h1>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body p-4">
+                            <h4 class="mb-4"><i class="bi bi-headset me-2 text-primary"></i>客服支持</h4>
+                            <p class="text-muted">如果您有任何问题或需要帮助，请随时联系我们的客服团队。</p>
+                            <ul class="list-unstyled mt-4">
+                                <li class="mb-3">
+                                    <i class="bi bi-telephone me-2 text-primary"></i>
+                                    <strong>客服热线：</strong><br>
+                                    <span class="ms-4">400-123-4567</span>
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-envelope me-2 text-primary"></i>
+                                    <strong>电子邮箱：</strong><br>
+                                    <span class="ms-4">service@petcommunity.com</span>
+                                </li>
+                                <li>
+                                    <i class="bi bi-clock me-2 text-primary"></i>
+                                    <strong>工作时间：</strong><br>
+                                    <span class="ms-4">周一至周日 9:00-21:00</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body p-4">
+                            <h4 class="mb-4"><i class="bi bi-building me-2 text-primary"></i>公司信息</h4>
+                            <p class="text-muted">欢迎来访或邮寄至我们的办公地址。</p>
+                            <ul class="list-unstyled mt-4">
+                                <li class="mb-3">
+                                    <i class="bi bi-geo-alt me-2 text-primary"></i>
+                                    <strong>公司地址：</strong><br>
+                                    <span class="ms-4">北京市朝阳区xxx街道xxx号<br>宠物服务大厦 10层</span>
+                                </li>
+                                <li class="mb-3">
+                                    <i class="bi bi-mailbox me-2 text-primary"></i>
+                                    <strong>邮政编码：</strong><br>
+                                    <span class="ms-4">100000</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h4 class="mb-4"><i class="bi bi-chat-dots me-2 text-primary"></i>在线留言</h4>
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">您的姓名</label>
+                                <input type="text" class="form-control" placeholder="请输入姓名">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">联系电话</label>
+                                <input type="tel" class="form-control" placeholder="请输入电话">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">电子邮箱</label>
+                            <input type="email" class="form-control" placeholder="请输入邮箱">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">留言内容</label>
+                            <textarea class="form-control" rows="4" placeholder="请输入您的问题或建议..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-2"></i>提交留言
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}首页 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+{% if not user.is_authenticated %}
+<!-- 未登录用户看到登录/注册界面 -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6 text-center text-lg-start">
+                <h1 class="display-4 fw-bold mb-3">社区宠物服务平台</h1>
+                <p class="lead mb-4">连接每一位宠物主人与专业服务商<br>为您的爱宠提供最优质的服务</p>
+                <p class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    还没有账号？注册成为宠物主人或服务商
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&h=600&fit=crop" alt="可爱的狗狗" class="img-fluid rounded shadow-lg" style="max-height: 400px; object-fit: cover;">
+                    <!-- <div class="mt-4">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg me-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登录
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-success btn-lg">
+                            <i class="bi bi-person-plus me-2"></i>注册
+                        </a>
+                    </div> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 平台特色 -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">
+            <i class="bi bi-award me-2 text-info"></i>平台特色
+        </h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <i class="bi bi-shield-check display-3 text-primary mb-3"></i>
+                    <h4>安全可靠</h4>
+                    <p class="text-muted">所有服务商均经过实名认证，确保服务质量和安全性</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <i class="bi bi-lightning display-3 text-warning mb-3"></i>
+                    <h4>便捷高效</h4>
+                    <p class="text-muted">在线预约、一键下单，随时随地享受专业服务</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <i class="bi bi-heart display-3 text-danger mb-3"></i>
+                    <h4>用心服务</h4>
+                    <p class="text-muted">专业团队，用心呵护每一位宠物宝贝</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% elif user.is_pet_owner %}
+<!-- 宠物主人界面 -->
+<div class="container py-4">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person me-2"></i>宠物主人中心</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:home' %}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-house me-2"></i>首页
+                    </a>
+                    <a href="{% url 'pets:pet_list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-heart-pulse me-2"></i>我的宠物
+                    </a>
+                    <a href="{% url 'services:service_list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-grid me-2"></i>浏览服务
+                    </a>
+                    <a href="{% url 'services:my_favorites' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-heart me-2"></i>我的收藏
+                    </a>
+                    <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-circle me-2"></i>个人资料
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-house me-2"></i>欢迎回来，{{ user.username }}</h2>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <a href="{% url 'pets:pet_create' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-plus-circle display-4 text-primary"></i>
+                            <h5 class="mt-3">添加宠物</h5>
+                            <p class="text-muted small mb-0">记录您爱宠的信息</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'services:service_list' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-search display-4 text-success"></i>
+                            <h5 class="mt-3">浏览服务</h5>
+                            <p class="text-muted small mb-0">发现优质宠物服务</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'services:my_favorites' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-heart display-4 text-danger"></i>
+                            <h5 class="mt-3">我的收藏</h5>
+                            <p class="text-muted small mb-0">查看收藏的服务</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 推荐服务 -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-stars me-2"></i>推荐服务</h5>
+                </div>
+                <div class="card-body">
+                    {% if featured_services %}
+                        <div class="row g-3">
+                            {% for service in featured_services %}
+                            <div class="col-md-4">
+                                <div class="card h-100">
+                                    {% if service.image %}
+                                        <img src="{{ service.image.url }}" class="card-img-top" style="height: 120px; object-fit: cover;" alt="{{ service.name }}">
+                                    {% else %}
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 120px;">
+                                            <i class="bi bi-image display-5 text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body">
+                                        <h6 class="card-title">{{ service.name }}</h6>
+                                        <p class="text-muted small">{{ service.category.name }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-primary fw-bold">¥{{ service.price }}</span>
+                                            <a href="{% url 'services:service_detail' service.pk %}" class="btn btn-sm btn-outline-primary">查看</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">暂无推荐服务</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif user.is_provider %}
+<!-- 服务商界面 -->
+<div class="container py-4">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-shop me-2"></i>服务商中心</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:home' %}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-house me-2"></i>首页
+                    </a>
+                    <a href="{% url 'services:my_service_list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-grid me-2"></i>我的服务
+                    </a>
+                    <a href="{% url 'services:service_create' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-plus-circle me-2"></i>发布服务
+                    </a>
+                    <a href="{% url 'services:availability_list' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clock me-2"></i>服务时间
+                    </a>
+                    <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-circle me-2"></i>店铺资料
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-shop me-2"></i>欢迎回来，{{ user.username }}</h2>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <h4>{{ pending_count|default:0 }}</h4>
+                            <small>待审核</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ active_count|default:0 }}</h4>
+                            <small>已上架</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ inactive_count|default:0 }}</h4>
+                            <small>已下架</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ draft_count|default:0 }}</h4>
+                            <small>草稿</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <a href="{% url 'services:service_create' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-plus-circle display-4 text-primary"></i>
+                            <h5 class="mt-3">发布服务</h5>
+                            <p class="text-muted small mb-0">添加新的服务项目</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'services:my_service_list' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-grid display-4 text-success"></i>
+                            <h5 class="mt-3">管理服务</h5>
+                            <p class="text-muted small mb-0">查看和编辑服务</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{% url 'services:availability_list' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-clock display-4 text-info"></i>
+                            <h5 class="mt-3">设置时间</h5>
+                            <p class="text-muted small mb-0">配置可预约时间</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif user.is_admin %}
+<!-- 管理员界面 -->
+<div class="container py-4">
+    <div class="row">
+        <!-- 侧边栏 -->
+        <div class="col-md-3">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>管理员中心</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:home' %}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-house me-2"></i>首页
+                    </a>
+                    <a href="{% url 'services:admin_service_review' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clipboard-check me-2"></i>服务审核
+                    </a>
+                    <a href="{% url 'admin:index' %}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-gear me-2"></i>Django后台
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-shield-check me-2"></i>管理员控制台</h2>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_users|default:0 }}</h4>
+                            <small>总用户数</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_providers|default:0 }}</h4>
+                            <small>服务商</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center">
+                            <h4>{{ total_services|default:0 }}</h4>
+                            <small>服务总数</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body text-center">
+                            <h4>{{ pending_count|default:0 }}</h4>
+                            <small>待审核</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 快捷操作 -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <a href="{% url 'services:admin_service_review' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-clipboard-check display-4 text-warning"></i>
+                            <h5 class="mt-3">服务审核</h5>
+                            <p class="text-muted small mb-0">审核服务商提交的服务</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'admin:index' %}" class="card text-decoration-none h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-gear display-4 text-primary"></i>
+                            <h5 class="mt-3">Django后台</h5>
+                            <p class="text-muted small mb-0">进入完整管理后台</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }}服务时间{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-clock me-2"></i>{{ action }}服务时间</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 显示表单全局错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">星期 *</label>
+                                {{ form.weekday }}
+                                {% if form.weekday.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.weekday.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">开始时间 *</label>
+                                {{ form.start_time }}
+                                {% if form.start_time.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.start_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">结束时间 *</label>
+                                {{ form.end_time }}
+                                {% if form.end_time.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.end_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">最大预约数 *</label>
+                            {{ form.max_bookings }}
+                            {% if form.max_bookings.errors %}
+                                <div class="invalid-feedback d-block">{{ form.max_bookings.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">该时间段最多可接受的预约数量</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'services:availability_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>返回列表
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>保存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 添加 Bootstrap 样式到表单元素
+    document.getElementById('{{ form.weekday.id_for_label }}').classList.add('form-select');
+    document.getElementById('{{ form.start_time.id_for_label }}').classList.add('form-control');
+    document.getElementById('{{ form.end_time.id_for_label }}').classList.add('form-control');
+    document.getElementById('{{ form.max_bookings.id_for_label }}').classList.add('form-control');
+</script>
+{% endblock %}

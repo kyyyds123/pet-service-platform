@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}个人资料 - 社区宠物服务平台{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-person me-2"></i>个人资料</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="头像" class="rounded-circle avatar-xl mb-3">
+                        {% else %}
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                                {{ user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                        <h4>{{ user.get_full_name|default:user.username }}</h4>
+                        <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong><i class="bi bi-person me-2"></i>用户名：</strong>{{ user.username }}</p>
+                            <p><strong><i class="bi bi-envelope me-2"></i>邮箱：</strong>{{ user.email }}</p>
+                            <p><strong><i class="bi bi-telephone me-2"></i>手机：</strong>{{ user.phone|default:'未设置' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong><i class="bi bi-geo-alt me-2"></i>地址：</strong>{{ user.address|default:'未设置' }}</p>
+                            <p><strong><i class="bi bi-calendar me-2"></i>注册时间：</strong>{{ user.date_joined|date:'Y-m-d' }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if user.bio %}
+                        <div class="mt-3">
+                            <strong><i class="bi bi-file-text me-2"></i>个人简介：</strong>
+                            <p class="text-muted mt-2">{{ user.bio }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    {% if is_provider and provider_profile %}
+                        <hr>
+                        <h5 class="mb-3"><i class="bi bi-shop me-2"></i>服务商信息</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>店铺名称：</strong>{{ provider_profile.company_name }}</p>
+                                <p><strong>营业时间：</strong>{{ provider_profile.business_hours }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>综合评分：</strong>{{ provider_profile.rating }} 分</p>
+                                <p><strong>已完成订单：</strong>{{ provider_profile.completed_orders }} 单</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="text-center mt-4">
+                        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary">
+                            <i class="bi bi-pencil me-2"></i>编辑资料
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
